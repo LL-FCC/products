@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食品二维码溯源系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #f0f4f8;
+            color: #333;
+            line-height: 1.6;
+            padding: 0 16px;
+        }
+        /* 头部样式 */
+        .header {
+            background-color: #388E3C;
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            border-radius: 16px;
+            margin: 20px auto;
+            max-width: 90%;
+        }
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        /* 列表页样式 */
+        .list-container {
+            max-width: 90%;
+            margin: 0 auto;
+        }
+        .list-title {
+            font-size: 28px;
+            margin: 20px 0;
+            color: #222;
+        }
+        .product-item {
+            background-color: #f0fdf4;
+            border: 1px solid #dcfce7;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .product-item:hover {
+            background-color: #dcfce7;
+        }
+        .product-item h3 {
+            color: #388E3C;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .product-item p {
+            color: #555;
+            font-size: 18px;
+        }
+        /* 详情页样式 */
+        .detail-container {
+            max-width: 90%;
+            margin: 20px auto;
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .detail-title {
+            font-size: 32px;
+            margin-bottom: 12px;
+            color: #222;
+        }
+        .test-tag {
+            display: inline-block;
+            background-color: #dcfce7;
+            color: #388E3C;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .detail-info p {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+        /* 物流时间轴 */
+        .timeline-section {
+            margin: 30px 0;
+        }
+        .timeline-title {
+            font-size: 24px;
+            margin-bottom: 16px;
+            color: #222;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .timeline {
+            position: relative;
+            padding-left: 24px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background-color: #388E3C;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 16px;
+            font-size: 20px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -22px;
+            top: 6px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: #388E3C;
+            border: 2px solid white;
+        }
+        /* 溯源结论 */
+        .conclusion-section {
+            margin: 30px 0;
+        }
+        .conclusion-title {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: #222;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .conclusion-text {
+            font-size: 20px;
+            line-height: 1.8;
+        }
+        /* 返回按钮 */
+        .back-btn {
+            background-color: #388E3C;
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 20px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .back-btn:hover {
+            background-color: #2E7D32;
+        }
+        .error {
+            text-align: center;
+            padding: 40px 20px;
+            color: #d32f2f;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>食品二维码溯源系统</h1>
+        <p>一物一码 · 安全溯源 · 全程可查</p>
+    </div>
+
+    <div id="app"></div>
+
+    <script>
+        // 读取URL参数
+        function getQueryParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        const productId = getQueryParam('id');
+        const appDiv = document.getElementById('app');
+
+        // 加载products.json数据
+        fetch('products.json')
+            .then(response => response.json())
+            .then(products => {
+                if (!productId) {
+                    // 没有id参数：显示食品列表页
+                    let listHtml = `<div class="list-container">
+                        <h2 class="list-title">食品列表（点击查看溯源）</h2>`;
+                    products.forEach(p => {
+                        listHtml += `
+                            <div class="product-item" onclick="location.href='?id=${p.id}'">
+                                <h3>${p.name}</h3>
+                                <p>产地：${p.origin} | 批次：${p.batch}</p>
+                            </div>
+                        `;
+                    });
+                    listHtml += `</div>`;
+                    appDiv.innerHTML = listHtml;
+                } else {
+                    // 有id参数：显示详情页
+                    const product = products.find(p => p.id === productId);
+                    if (!product) {
+                        appDiv.innerHTML = `<div class="error">❌ 未找到产品信息，请检查二维码是否正确。</div>`;
+                        return;
+                    }
+
+                    // 生成物流时间轴HTML
+                    let logisticsHtml = '';
+                    product.logistics.forEach(item => {
+                        logisticsHtml += `
+                            <div class="timeline-item">${item.time} ${item.event}</div>
+                        `;
+                    });
+
+                    // 渲染详情页
+                    appDiv.innerHTML = `
+                        <div class="detail-container">
+                            <h2 class="detail-title">${product.name}</h2>
+                            <div class="test-tag">检测结果：${product.testResult}</div>
+                            
+                            <div class="detail-info">
+                                <p>产品编号：${product.productNo}</p>
+                                <p>生产批次：${product.batch}</p>
+                                <p>产地：${product.origin}</p>
+                                <p>生产日期：${product.productionDate}</p>
+                            </div>
+
+                            <div class="timeline-section">
+                                <h3 class="timeline-title">📦 物流时间轴</h3>
+                                <div class="timeline">
+                                    ${logisticsHtml}
+                                </div>
+                            </div>
+
+                            <div class="conclusion-section">
+                                <h3 class="conclusion-title">✅ 溯源结论</h3>
+                                <p class="conclusion-text">${product.conclusion}</p>
+                            </div>
+
+                            <button class="back-btn" onclick="location.href='index.html'">返回列表</button>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                appDiv.innerHTML = `<div class="error">❌ 数据加载失败：${error.message}</div>`;
+            });
+    </script>
+</body>
+</html>
